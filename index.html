@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+<title>A Little Question 💌</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#2a1f28;
+    --ink-soft:#8a7a85;
+    --rose:#e94867;
+    --rose-deep:#c72c4c;
+    --blush:#ffdfe8;
+    --blush-soft:#fff1f5;
+    --cream:#fffaf9;
+    --gold:#e8b4a0;
+    --line:#f5d9e1;
+    --shadow-lg: 0 30px 70px -20px rgba(196, 40, 76, 0.35);
+    --shadow-sm: 0 8px 20px -6px rgba(196, 40, 76, 0.18);
+  }
+
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%; margin:0;}
+  body{
+    font-family:'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background:
+      radial-gradient(circle at 15% 8%, #ffe9ef 0%, transparent 45%),
+      radial-gradient(circle at 85% 90%, #ffe3ea 0%, transparent 50%),
+      linear-gradient(160deg, #fff8f9 0%, #fff0f3 55%, #ffe6ec 100%);
+    color:var(--ink);
+    min-height:100vh;
+    min-height:100dvh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow-x:hidden;
+    position:relative;
+    padding:22px 16px;
+  }
+
+  h1,h2,.display{
+    font-family:'Fraunces', Georgia, serif;
+    font-weight:500;
+  }
+
+  /* ---------- Ambient floating hearts ---------- */
+  #hearts-bg{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0;}
+  .bg-heart{
+    position:absolute; bottom:-60px; opacity:0;
+    animation:floatUp linear infinite;
+    filter: drop-shadow(0 4px 10px rgba(233,72,103,0.15));
+  }
+  @keyframes floatUp{
+    0%{transform:translateY(0) translateX(0) rotate(0deg) scale(0.8); opacity:0;}
+    12%{opacity:.55;}
+    50%{transform:translateY(-52vh) translateX(18px) rotate(12deg) scale(1);}
+    88%{opacity:.4;}
+    100%{transform:translateY(-108vh) translateX(-14px) rotate(-10deg) scale(0.9); opacity:0;}
+  }
+
+  /* ---------- App shell ---------- */
+  .phone{
+    position:relative; z-index:2;
+    width:100%; max-width:410px;
+  }
+
+  .topbar{
+    display:flex; align-items:center; gap:10px;
+    margin-bottom:14px;
+    padding:0 4px;
+  }
+  .progress-track{
+    flex:1; height:4px; border-radius:99px;
+    background:rgba(233,72,103,0.12);
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%; width:0%;
+    background:linear-gradient(90deg, var(--rose), var(--rose-deep));
+    border-radius:99px;
+    transition:width .6s cubic-bezier(.22,1,.36,1);
+  }
+  .heart-mark{
+    font-size:15px; color:var(--rose); flex-shrink:0; opacity:.85;
+  }
+
+  .card{
+    position:relative;
+    background:rgba(255,255,255,0.86);
+    backdrop-filter:blur(22px) saturate(160%);
+    -webkit-backdrop-filter:blur(22px) saturate(160%);
+    border:1px solid rgba(255,255,255,0.75);
+    border-radius:34px;
+    padding:38px 26px 30px;
+    box-shadow:var(--shadow-lg), 0 1px 0 rgba(255,255,255,0.7) inset;
+    overflow:hidden;
+    min-height:420px;
+    display:flex;
+    flex-direction:column;
+  }
+  .card::before{
+    content:"";
+    position:absolute; top:-70px; right:-70px;
+    width:180px; height:180px; border-radius:50%;
+    background:radial-gradient(circle, rgba(233,72,103,0.16), transparent 70%);
+    pointer-events:none;
+  }
+  .card::after{
+    content:"";
+    position:absolute; bottom:-90px; left:-60px;
+    width:200px; height:200px; border-radius:50%;
+    background:radial-gradient(circle, rgba(232,180,160,0.18), transparent 70%);
+    pointer-events:none;
+  }
+
+  .screen{display:none; flex-direction:column; flex:1; position:relative; z-index:1;}
+  .screen.active{display:flex; animation:enter .55s cubic-bezier(.22,1,.36,1);}
+  .screen.leaving{animation:leave .32s ease forwards;}
+  @keyframes enter{from{opacity:0; transform:translateY(16px) scale(.985);} to{opacity:1; transform:translateY(0) scale(1);}}
+  @keyframes leave{to{opacity:0; transform:translateY(-12px) scale(.985);}}
+
+  .eyebrow{
+    display:inline-block; font-size:11.5px; letter-spacing:.16em;
+    text-transform:uppercase; color:var(--rose-deep); font-weight:700;
+    margin-bottom:16px; opacity:.8;
+  }
+
+  .icon-badge{
+    width:56px; height:56px; border-radius:18px;
+    background:linear-gradient(135deg, var(--blush), #ffe9ee);
+    display:flex; align-items:center; justify-content:center;
+    font-size:26px; margin-bottom:18px;
+    box-shadow: var(--shadow-sm);
+    animation:pop .6s cubic-bezier(.22,1.6,.36,1);
+  }
+  @keyframes pop{0%{transform:scale(0) rotate(-8deg);} 70%{transform:scale(1.12) rotate(2deg);} 100%{transform:scale(1) rotate(0);}}
+
+  h1.headline{
+    font-size:24px; line-height:1.4; margin:0 0 10px; color:var(--ink);
+    white-space:pre-line;
+  }
+  p.sub{
+    font-size:15px; line-height:1.65; color:var(--ink-soft); margin:0 0 26px;
+    white-space:pre-line;
+  }
+
+  .spacer{flex:1;}
+
+  .btn-stack{display:flex; flex-direction:column; gap:12px; margin-top:auto;}
+
+  .btn{
+    border:none; outline:none; border-radius:999px;
+    padding:16px 22px; font-size:15.5px; font-weight:600;
+    cursor:pointer; font-family:'Inter', sans-serif;
+    transition:transform .18s ease, box-shadow .18s ease, background .25s ease, border-color .2s ease;
+    -webkit-appearance:none;
+  }
+  .btn:active{transform:scale(.96);}
+
+  .btn-primary{
+    background:linear-gradient(135deg, var(--rose), var(--rose-deep));
+    color:#fff; box-shadow:0 12px 26px -8px rgba(196,40,76,.55);
+  }
+  .btn-primary:disabled{opacity:.4; box-shadow:none;}
+  .btn-primary:not(:disabled):hover{transform:translateY(-2px); box-shadow:0 16px 30px -8px rgba(196,40,76,.6);}
+
+  .btn-ghost{
+    background:#fff; color:var(--ink);
+    border:1.5px solid var(--line);
+  }
+  .btn-ghost:hover{background:var(--blush-soft);}
+
+  .btn-option{
+    background:var(--blush-soft); color:var(--ink);
+    border:1.5px solid var(--line);
+    text-align:left; font-size:15.5px;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:15px 18px;
+  }
+  .btn-option:hover{border-color:var(--rose); background:#fff;}
+  .btn-option.selected{
+    background:linear-gradient(135deg, #fff0f4, var(--blush));
+    border-color:var(--rose-deep);
+    box-shadow:0 8px 18px -6px rgba(196,40,76,.25);
+  }
+  .opt-label{display:flex; align-items:center; gap:10px;}
+  .check{
+    width:20px; height:20px; border-radius:50%;
+    border:1.5px solid #f0c5d1; display:flex; align-items:center; justify-content:center;
+    font-size:11px; flex-shrink:0; transition:all .2s ease; color:transparent;
+  }
+  .btn-option.selected .check{background:var(--rose-deep); border-color:var(--rose-deep); color:#fff;}
+
+  /* No button dodge zone */
+  .dodge-zone{position:relative; min-height:172px;}
+  #noBtn{position:relative; width:auto; align-self:flex-start;}
+  #noBtn.armed{position:absolute; transition:top .38s cubic-bezier(.34,1.4,.5,1), left .38s cubic-bezier(.34,1.4,.5,1);}
+
+  /* ---------- Calendar ---------- */
+  .cal-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;}
+  .cal-nav{
+    width:34px; height:34px; border-radius:50%; border:1.5px solid var(--line);
+    background:#fff; display:flex; align-items:center; justify-content:center;
+    cursor:pointer; font-size:14px; transition:all .18s ease; color:var(--rose-deep);
+  }
+  .cal-nav:disabled{opacity:.25; cursor:default;}
+  .cal-nav:not(:disabled):hover{background:var(--blush-soft); border-color:var(--rose);}
+  .cal-month{font-size:16px; font-weight:600; font-family:'Fraunces', serif;}
+  .cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-bottom:6px;}
+  .cal-dow{text-align:center; font-size:11px; color:var(--ink-soft); font-weight:600; padding-bottom:4px;}
+  .cal-day{
+    aspect-ratio:1; display:flex; align-items:center; justify-content:center;
+    border-radius:12px; font-size:14px; cursor:pointer; color:var(--ink);
+    transition:all .16s ease; border:1.5px solid transparent; background:transparent;
+  }
+  .cal-day.empty{visibility:hidden; cursor:default;}
+  .cal-day.disabled{color:#d8cbd0; cursor:not-allowed;}
+  .cal-day.enabled:hover{background:var(--blush-soft); border-color:var(--line);}
+  .cal-day.selected{
+    background:linear-gradient(135deg, var(--rose), var(--rose-deep));
+    color:#fff; font-weight:700; box-shadow:0 8px 16px -6px rgba(196,40,76,.5);
+  }
+  .selected-date-pill{
+    margin-top:14px; padding:10px 16px; border-radius:14px;
+    background:var(--blush-soft); border:1.5px solid var(--line);
+    font-size:13.5px; color:var(--rose-deep); font-weight:600; text-align:center;
+    display:none;
+  }
+  .selected-date-pill.show{display:block; animation:enter .4s ease;}
+
+  /* ---------- Final screen ---------- */
+  .final-stage{
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    flex:1; text-align:center; padding-top:6px;
+  }
+  .heart-burst{position:relative; width:100%; height:90px; margin-bottom:4px;}
+  .center-heart{font-size:58px; display:inline-block; animation:heartbeat 1.15s ease-in-out infinite;}
+  @keyframes heartbeat{0%,100%{transform:scale(1);} 25%{transform:scale(1.16);} 40%{transform:scale(.94);} 60%{transform:scale(1.08);}}
+  .sparkle{position:absolute; font-size:16px; animation:twinkle 1.8s ease-in-out infinite;}
+  @keyframes twinkle{0%,100%{opacity:.25; transform:scale(.8);} 50%{opacity:1; transform:scale(1.1);}}
+
+  .final-title{font-size:23px; margin:6px 0 12px;}
+  .final-sub{font-size:15px; line-height:1.7; color:var(--ink-soft); max-width:320px;}
+  .signoff{margin-top:20px; font-family:'Fraunces', serif; font-style:italic; font-size:16px; color:var(--rose-deep);}
+
+  #confetti-canvas{position:fixed; inset:0; pointer-events:none; z-index:10;}
+
+  @media (max-width:380px){
+    h1.headline{font-size:21.5px;}
+    .card{padding:32px 20px 26px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important;}
+  }
+</style>
+</head>
+<body>
+
+<div id="hearts-bg"></div>
+<canvas id="confetti-canvas"></canvas>
+
+<div class="phone">
+  <div class="topbar">
+    <span class="heart-mark">❤</span>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+
+  <div class="card" id="card">
+
+    <!-- OPENING -->
+    <section class="screen active" data-screen="opening">
+      <span class="eyebrow">For You</span>
+      <h1 class="headline">Hey 😊
+
+Since you're back, I've been thinking...
+
+I have something I'd like to ask you ❤️</h1>
+      <div class="spacer"></div>
+      <div class="btn-stack">
+        <button class="btn btn-primary" onclick="goTo('q1', 1)">Continue ❤️</button>
+      </div>
+    </section>
+
+    <!-- Q1 -->
+    <section class="screen" data-screen="q1">
+      <div class="icon-badge">🥰</div>
+      <h1 class="headline">Would you let me take you out on a first date? 😊</h1>
+      <div class="spacer"></div>
+      <div class="btn-stack dodge-zone">
+        <button class="btn btn-primary" onclick="goTo('q2intro', 2)">Yes ❤️</button>
+        <button class="btn btn-ghost" id="noBtn" onclick="handleNoClick()" onmouseenter="dodgeNo()" ontouchstart="dodgeNo(event)">No 🙈</button>
+      </div>
+    </section>
+
+    <!-- NO RESPONSE -->
+    <section class="screen" data-screen="noResponse">
+      <div class="spacer"></div>
+      <div class="final-stage">
+        <div class="icon-badge" style="margin:0 auto 18px;">😊</div>
+        <h1 class="headline" style="text-align:center;">That's completely okay 😊
+
+Thank you for being honest.</h1>
+      </div>
+      <div class="spacer"></div>
+    </section>
+
+    <!-- brief warm transition -->
+    <section class="screen" data-screen="q2intro">
+      <div class="icon-badge">🎉</div>
+      <h1 class="headline">I'm really happy 🥰</h1>
+      <p class="sub">Let's figure out the perfect plan together.</p>
+      <div class="spacer"></div>
+      <div class="btn-stack">
+        <button class="btn btn-primary" onclick="goTo('q2', 3)">Continue</button>
+      </div>
+    </section>
+
+    <!-- Q2: date type -->
+    <section class="screen" data-screen="q2">
+      <div class="icon-badge">💭</div>
+      <h1 class="headline">What kind of first date sounds more fun? 😊</h1>
+      <div class="spacer"></div>
+      <div class="btn-stack">
+        <button class="btn btn-option" onclick="goTo('movieIntro', 4)">
+          <span class="opt-label">🎬 Movie Date</span><span class="check"></span>
+        </button>
+        <button class="btn btn-option" onclick="goTo('beachChoice', 4)">
+          <span class="opt-label">🏖️ Beach Date</span><span class="check"></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- MOVIE PATH -->
+    <section class="screen" data-screen="movieIntro">
+      <div class="icon-badge">🎬</div>
+      <h1 class="headline" style="font-size:21px;">Spider-Man releases on July 31 🎬
+
+Would you like to watch it together?</h1>
+      <p class="sub" style="margin-bottom:14px;">Which cinema would you prefer?</p>
+      <div class="spacer"></div>
+      <div class="btn-stack">
+        <button class="btn btn-option" onclick="selectSingle(this, 'movieResult', 5)">
+          <span class="opt-label">🍿 Accra Mall</span><span class="check"></span>
+        </button>
+        <button class="btn btn-option" onclick="selectSingle(this, 'movieResult', 5)">
+          <span class="opt-label">🎥 West Hills Mall</span><span class="check"></span>
+        </button>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="movieResult">
+      <div class="icon-badge">🍿</div>
+      <h1 class="headline">Great choice 😊</h1>
+      <p class="sub">Maybe we can watch the movie together and get something to eat afterwards.</p>
+      <div class="spacer"></div>
+      <div class="btn-stack">
+        <button class="btn btn-primary" onclick="goTo('calendar', 6)">Continue</button>
+      </div>
+    </section>
+
+    <!-- BEACH PATH -->
+    <section class="screen" data-screen="beachChoice">
+      <div class="icon-badge">🌊</div>
+      <h1 class="headline">Which beach would you like to visit?</h1>
+      <div class="spacer"></div>
+      <div class="btn-stack">
+        <button class="btn btn-option" onclick="selectSingle(this, 'beachResult', 5)">
+          <span class="opt-label">🌴 Laboma Beach</span><span class="check"></span>
+        </button>
+        <button class="btn btn-option" onclick="selectSingle(this, 'beachResult', 5)">
+          <span class="opt-label">🌊 Bojo Beach</span><span class="check"></span>
+        </button>
+        <button class="btn btn-option" onclick="selectSingle(this, 'beachResult', 5)">
+          <span class="opt-label">🌅 Kokrobite Beach</span><span class="check"></span>
+        </button>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="beachResult">
+      <div class="icon-badge">🌅</div>
+      <h1 class="headline">That sounds like a beautiful first date 😊</h1>
+      <p class="sub">A relaxed walk, good conversation, and enjoying the moment together.</p>
+      <div class="spacer"></div>
+      <div class="btn-stack">
+        <button class="btn btn-primary" onclick="goTo('calendar', 6)">Continue</button>
+      </div>
+    </section>
+
+    <!-- CALENDAR -->
+    <section class="screen" data-screen="calendar">
+      <div class="icon-badge">📅</div>
+      <h1 class="headline" style="font-size:20px;">Which day works best for you? 📅</h1>
+      <div class="cal-head">
+        <button class="cal-nav" id="calPrev" onclick="calShift(-1)">‹</button>
+        <span class="cal-month" id="calMonthLabel"></span>
+        <button class="cal-nav" id="calNext" onclick="calShift(1)">›</button>
+      </div>
+      <div class="cal-grid" id="calDow"></div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="selected-date-pill" id="selectedDatePill"></div>
+      <div class="spacer"></div>
+      <div class="btn-stack">
+        <button class="btn btn-primary" id="calContinueBtn" disabled onclick="goTo('timeSelect', 7)">Continue</button>
+      </div>
+    </section>
+
+    <!-- TIME -->
+    <section class="screen" data-screen="timeSelect">
+      <div class="icon-badge">⏰</div>
+      <h1 class="headline">What time would you prefer?</h1>
+      <div class="spacer"></div>
+      <div class="btn-stack">
+        <button class="btn btn-option" onclick="selectSingle(this, 'experience', 8)">
+          <span class="opt-label">☀️ Morning</span><span class="check"></span>
+        </button>
+        <button class="btn btn-option" onclick="selectSingle(this, 'experience', 8)">
+          <span class="opt-label">🌤️ Afternoon</span><span class="check"></span>
+        </button>
+        <button class="btn btn-option" onclick="selectSingle(this, 'experience', 8)">
+          <span class="opt-label">🌅 Evening</span><span class="check"></span>
+        </button>
+        <button class="btn btn-option" onclick="selectSingle(this, 'experience', 8)">
+          <span class="opt-label">🌙 Night</span><span class="check"></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE (multi) -->
+    <section class="screen" data-screen="experience">
+      <div class="icon-badge">✨</div>
+      <h1 class="headline" style="font-size:20px;">What would make the date perfect for you?</h1>
+      <p class="sub" style="margin-bottom:14px;">Pick as many as you like</p>
+      <div class="btn-stack" id="multiSelect">
+        <button class="btn btn-option" onclick="toggleMulti(this)"><span class="opt-label">❤️ Good conversation</span><span class="check"></span></button>
+        <button class="btn btn-option" onclick="toggleMulti(this)"><span class="opt-label">🍽️ Food afterwards</span><span class="check"></span></button>
+        <button class="btn btn-option" onclick="toggleMulti(this)"><span class="opt-label">🍦 Ice cream</span><span class="check"></span></button>
+        <button class="btn btn-option" onclick="toggleMulti(this)"><span class="opt-label">📸 Taking pictures together</span><span class="check"></span></button>
+        <button class="btn btn-option" onclick="toggleMulti(this)"><span class="opt-label">🌅 Watching the sunset</span><span class="check"></span></button>
+        <button class="btn btn-option" onclick="toggleMulti(this)"><span class="opt-label">🎶 Music</span><span class="check"></span></button>
+        <button class="btn btn-option" onclick="toggleMulti(this)"><span class="opt-label">✨ Just relaxing together</span><span class="check"></span></button>
+      </div>
+      <div class="spacer" style="min-height:14px;"></div>
+      <div class="btn-stack">
+        <button class="btn btn-primary" onclick="finish()">Continue</button>
+      </div>
+    </section>
+
+    <!-- FINAL -->
+    <section class="screen" data-screen="final">
+      <div class="final-stage">
+        <div class="heart-burst" id="heartBurst">
+          <span class="center-heart">❤️</span>
+        </div>
+        <h1 class="headline final-title">Thank you for planning this with me 😊</h1>
+        <p class="sub final-sub">I'm really looking forward to spending time with you, getting to know you better, and creating a good memory together.</p>
+        <div class="signoff">See you soon ❤️</div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+/* ================= Ambient floating hearts ================= */
+const heartsBg = document.getElementById('hearts-bg');
+const heartEmojis = ['💗','💕','❤️','💖','💓','✨'];
+function spawnBgHeart(){
+  const h = document.createElement('div');
+  h.className = 'bg-heart';
+  h.textContent = heartEmojis[Math.floor(Math.random()*heartEmojis.length)];
+  h.style.left = Math.random()*100 + 'vw';
+  h.style.fontSize = (13 + Math.random()*17) + 'px';
+  const duration = 9 + Math.random()*8;
+  h.style.animationDuration = duration + 's';
+  heartsBg.appendChild(h);
+  setTimeout(()=>h.remove(), duration*1000 + 500);
+}
+setInterval(spawnBgHeart, 750);
+for(let i=0;i<6;i++) setTimeout(spawnBgHeart, i*280);
+
+/* ================= Navigation ================= */
+const progressFill = document.getElementById('progressFill');
+const TOTAL_STAGES = 8;
+function goTo(name, stage){
+  const current = document.querySelector('.screen.active');
+  const next = document.querySelector(`.screen[data-screen="${name}"]`);
+  if(!next) return;
+  if(typeof stage === 'number'){
+    progressFill.style.width = Math.min(100, (stage/TOTAL_STAGES)*100) + '%';
+  }
+  if(current){
+    current.classList.add('leaving');
+    setTimeout(()=>{
+      current.classList.remove('active','leaving');
+      next.classList.add('active');
+      if(name === 'calendar') initCalendarIfNeeded();
+    }, 300);
+  } else {
+    next.classList.add('active');
+  }
+}
+
+/* Single-select option: highlight briefly then auto-advance */
+function selectSingle(btn, nextScreen, stage){
+  const siblings = btn.parentElement.querySelectorAll('.btn-option');
+  siblings.forEach(s=>s.classList.remove('selected'));
+  btn.classList.add('selected');
+  setTimeout(()=>goTo(nextScreen, stage), 380);
+}
+
+/* ================= Q1: dodging No button ================= */
+let dodgeCount = 0;
+const MAX_DODGES = 5;
+function dodgeNo(e){
+  if(dodgeCount >= MAX_DODGES) return;
+  dodgeCount++;
+  const btn = document.getElementById('noBtn');
+  const zone = btn.parentElement;
+  const zoneRect = zone.getBoundingClientRect();
+  const btnRect = btn.getBoundingClientRect();
+
+  if(!btn.classList.contains('armed')){
+    btn.classList.add('armed');
+    btn.style.top = (btnRect.top - zoneRect.top) + 'px';
+    btn.style.left = (btnRect.left - zoneRect.left) + 'px';
+    // force reflow so the transition applies to the next move, not this initial pin
+    void btn.offsetWidth;
+  }
+
+  const maxLeft = Math.max(0, zoneRect.width - btnRect.width);
+  const maxTop = Math.max(0, zoneRect.height - btnRect.height);
+  const newLeft = Math.random() * maxLeft;
+  const newTop = Math.random() * maxTop;
+  btn.style.left = newLeft + 'px';
+  btn.style.top = newTop + 'px';
+}
+function handleNoClick(){
+  if(dodgeCount < MAX_DODGES){
+    dodgeNo();
+    return;
+  }
+  goTo('noResponse');
+}
+
+/* ================= Multi-select ================= */
+function toggleMulti(btn){
+  btn.classList.toggle('selected');
+}
+function finish(){
+  goTo('final', 8);
+  setTimeout(()=>{
+    launchConfetti();
+    launchHeartBurst();
+  }, 350);
+}
+
+/* ================= Calendar ================= */
+const MIN_DATE = new Date(2026, 6, 30); // July 30, 2026
+const MAX_DATE = new Date(2026, 7, 31); // Aug 31, 2026
+let calYear = 2026, calMonth = 6; // starts on July 2026
+let selectedDate = null;
+let calendarInitialized = false;
+
+const DOW = ['S','M','T','W','T','F','S'];
+const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function stripTime(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }
+
+function initCalendarIfNeeded(){
+  if(calendarInitialized) return;
+  calendarInitialized = true;
+  const dowEl = document.getElementById('calDow');
+  dowEl.innerHTML = DOW.map(d=>`<div class="cal-dow">${d}</div>`).join('');
+  renderCalendar();
+}
+
+function renderCalendar(){
+  document.getElementById('calMonthLabel').textContent = `${MONTH_NAMES[calMonth]} ${calYear}`;
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+  for(let i=0;i<firstDay;i++){
+    const empty = document.createElement('div');
+    empty.className = 'cal-day empty';
+    grid.appendChild(empty);
+  }
+
+  for(let day=1; day<=daysInMonth; day++){
+    const cellDate = new Date(calYear, calMonth, day);
+    const cell = document.createElement('div');
+    cell.textContent = day;
+    const t = stripTime(cellDate);
+    const inRange = t >= stripTime(MIN_DATE) && t <= stripTime(MAX_DATE);
+    cell.className = 'cal-day ' + (inRange ? 'enabled' : 'disabled');
+    if(selectedDate && t === stripTime(selectedDate)) cell.classList.add('selected');
+    if(inRange){
+      cell.onclick = () => {
+        selectedDate = cellDate;
+        renderCalendar();
+        showSelectedDatePill();
+        document.getElementById('calContinueBtn').disabled = false;
+      };
+    }
+    grid.appendChild(cell);
+  }
+
+  // nav bounds: only July(6) and August(7) 2026 are valid
+  document.getElementById('calPrev').disabled = !(calYear === 2026 && calMonth === 7);
+  document.getElementById('calNext').disabled = !(calYear === 2026 && calMonth === 6);
+}
+
+function calShift(dir){
+  const target = calMonth + dir;
+  if(target < 6 || target > 7) return;
+  calMonth = target;
+  renderCalendar();
+}
+
+function showSelectedDatePill(){
+  const pill = document.getElementById('selectedDatePill');
+  const opts = { weekday: 'long', month: 'long', day: 'numeric' };
+  pill.textContent = selectedDate.toLocaleDateString('en-US', opts) + ' 💕';
+  pill.classList.add('show');
+}
+
+/* ================= Final: heart burst ================= */
+const burstStyle = document.createElement('style');
+burstStyle.textContent = `
+@keyframes burstOut{
+  0%{ transform:translate(-50%,-50%) scale(0); opacity:1; }
+  100%{ transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(var(--rot)); opacity:0; }
+}`;
+document.head.appendChild(burstStyle);
+
+function launchHeartBurst(){
+  const container = document.getElementById('heartBurst');
+  const bursts = ['💗','💕','❤️','💖','💓','✨'];
+  for(let i=0;i<16;i++){
+    const s = document.createElement('span');
+    s.className = 'sparkle';
+    s.textContent = bursts[Math.floor(Math.random()*bursts.length)];
+    const angle = Math.random()*Math.PI*2;
+    const dist = 60 + Math.random()*70;
+    s.style.setProperty('--dx', Math.cos(angle)*dist + 'px');
+    s.style.setProperty('--dy', Math.sin(angle)*dist + 'px');
+    s.style.setProperty('--rot', (Math.random()*360) + 'deg');
+    s.style.left = '50%';
+    s.style.top = '50%';
+    s.style.animation = 'burstOut 1.3s ease-out forwards';
+    s.style.animationDelay = (Math.random()*0.2) + 's';
+    container.appendChild(s);
+    setTimeout(()=>s.remove(), 1800);
+  }
+}
+
+/* ================= Confetti ================= */
+const canvas = document.getElementById('confetti-canvas');
+const ctx = canvas.getContext('2d');
+function resizeCanvas(){ canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+let confettiParticles = [];
+const confettiColors = ['#e94867','#ff8fa8','#ffdfe8','#ffffff','#e8b4a0'];
+
+function launchConfetti(){
+  confettiParticles = [];
+  const count = 130;
+  for(let i=0;i<count;i++){
+    confettiParticles.push({
+      x: Math.random()*canvas.width,
+      y: -20 - Math.random()*canvas.height*0.5,
+      size: 5 + Math.random()*6,
+      color: confettiColors[Math.floor(Math.random()*confettiColors.length)],
+      speedY: 1.6 + Math.random()*2.6,
+      speedX: (Math.random()-0.5)*1.8,
+      rotation: Math.random()*360,
+      rotationSpeed: (Math.random()-0.5)*9,
+      shape: Math.random() > 0.5 ? 'rect' : 'circle',
+      life: 0,
+      maxLife: 260 + Math.random()*90
+    });
+  }
+  requestAnimationFrame(animateConfetti);
+}
+
+function animateConfetti(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  let alive = false;
+  confettiParticles.forEach(p=>{
+    if(p.life > p.maxLife) return;
+    alive = true;
+    p.y += p.speedY; p.x += p.speedX; p.rotation += p.rotationSpeed; p.life++;
+    const opacity = p.life > p.maxLife - 40 ? Math.max(0,(p.maxLife-p.life)/40) : 1;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rotation*Math.PI/180);
+    ctx.globalAlpha = opacity;
+    ctx.fillStyle = p.color;
+    if(p.shape === 'rect'){ ctx.fillRect(-p.size/2, -p.size/4, p.size, p.size/2); }
+    else { ctx.beginPath(); ctx.arc(0,0,p.size/2,0,Math.PI*2); ctx.fill(); }
+    ctx.restore();
+  });
+  if(alive) requestAnimationFrame(animateConfetti);
+  else ctx.clearRect(0,0,canvas.width,canvas.height);
+}
+</script>
+
+</body>
+</html>
