@@ -263,6 +263,21 @@
 <div id="hearts-bg"></div>
 <canvas id="confetti-canvas"></canvas>
 
+<!-- Hidden Formspree form: collects every choice made in the flow above.
+     Submitted via fetch() in the script below so the page never navigates
+     away or redirects to a broken/blank page. -->
+<form id="dateForm" action="https://formspree.io/f/mrenylep" method="POST" style="display:none;" aria-hidden="true">
+  <input type="hidden" name="wants_date" id="field_wantsDate" value="">
+  <input type="hidden" name="date_type" id="field_dateType" value="">
+  <input type="hidden" name="venue" id="field_venue" value="">
+  <input type="hidden" name="preferred_date" id="field_date" value="">
+  <input type="hidden" name="preferred_time" id="field_time" value="">
+  <input type="hidden" name="experience_preferences" id="field_experience" value="">
+  <input type="hidden" name="_subject" value="New first date response 💌">
+  <!-- honeypot field for spam protection, left empty by real visitors -->
+  <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
+</form>
+
 <div class="phone">
   <div class="topbar">
     <span class="heart-mark">❤</span>
@@ -291,7 +306,7 @@ I have something I'd like to ask you ❤️</h1>
       <h1 class="headline">Would you let me take you out on a first date? 😊</h1>
       <div class="spacer"></div>
       <div class="btn-stack dodge-zone">
-        <button class="btn btn-primary" onclick="goTo('q2intro', 2)">Yes ❤️</button>
+        <button class="btn btn-primary" onclick="handleYesClick()">Yes ❤️</button>
         <button class="btn btn-ghost" id="noBtn" onclick="handleNoClick()" onmouseenter="dodgeNo()" ontouchstart="dodgeNo(event)">No 🙈</button>
       </div>
     </section>
@@ -482,6 +497,32 @@ function spawnBgHeart(){
 setInterval(spawnBgHeart, 750);
 for(let i=0;i<6;i++) setTimeout(spawnBgHeart, i*280);
 
+/* ================= Formspree form ================= */
+const dateForm = document.getElementById('dateForm');
+const fieldWantsDate = document.getElementById('field_wantsDate');
+const fieldDateType = document.getElementById('field_dateType');
+const fieldVenue = document.getElementById('field_venue');
+const fieldDate = document.getElementById('field_date');
+const fieldTime = document.getElementById('field_time');
+const fieldExperience = document.getElementById('field_experience');
+
+// Submits the hidden form to Formspree via fetch so the page never
+// navigates away or redirects to a blank/broken page. Fire-and-forget:
+// if it fails (e.g. offline), the on-screen experience still continues.
+function submitForm(){
+  const data = new FormData(dateForm);
+  fetch(dateForm.action, {
+    method: 'POST',
+    body: data,
+    headers: { 'Accept': 'application/json' }
+  }).catch(err => console.error('Form submission failed:', err));
+}
+
+function handleYesClick(){
+  fieldWantsDate.value = 'Yes ❤️';
+  goTo('q2intro', 2);
+}
+
 /* ================= Navigation ================= */
 const progressFill = document.getElementById('progressFill');
 const TOTAL_STAGES = 8;
@@ -509,6 +550,21 @@ function selectSingle(btn, nextScreen, stage){
   const siblings = btn.parentElement.querySelectorAll('.btn-option');
   siblings.forEach(s=>s.classList.remove('selected'));
   btn.classList.add('selected');
+
+  const labelEl = btn.querySelector('.opt-label');
+  const label = labelEl ? labelEl.textContent.trim() : btn.textContent.trim();
+  const sourceScreen = btn.closest('.screen').dataset.screen;
+
+  if(sourceScreen === 'movieIntro'){
+    fieldDateType.value = 'Movie Date 🎬';
+    fieldVenue.value = label;
+  } else if(sourceScreen === 'beachChoice'){
+    fieldDateType.value = 'Beach Date 🏖️';
+    fieldVenue.value = label;
+  } else if(sourceScreen === 'timeSelect'){
+    fieldTime.value = label;
+  }
+
   setTimeout(()=>goTo(nextScreen, stage), 380);
 }
 
@@ -543,6 +599,8 @@ function handleNoClick(){
     dodgeNo();
     return;
   }
+  fieldWantsDate.value = 'No 🙈';
+  submitForm();
   goTo('noResponse');
 }
 
@@ -551,6 +609,15 @@ function toggleMulti(btn){
   btn.classList.toggle('selected');
 }
 function finish(){
+  const chosen = Array.from(document.querySelectorAll('#multiSelect .btn-option.selected'))
+    .map(btn => {
+      const labelEl = btn.querySelector('.opt-label');
+      return (labelEl ? labelEl.textContent : btn.textContent).trim();
+    });
+  fieldExperience.value = chosen.join(', ');
+
+  submitForm();
+
   goTo('final', 8);
   setTimeout(()=>{
     launchConfetti();
@@ -605,6 +672,7 @@ function renderCalendar(){
         selectedDate = cellDate;
         renderCalendar();
         showSelectedDatePill();
+        fieldDate.value = selectedDate.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric' });
         document.getElementById('calContinueBtn').disabled = false;
       };
     }
